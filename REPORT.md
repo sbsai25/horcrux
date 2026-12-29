@@ -19,7 +19,7 @@ Our hypothesis is that the drop comes from narrow training data, and that two ch
 
 Answers are computed by code. For puzzle types where random clues could be ambiguous (e.g. knights and knaves), we enumerate all cases and keep only puzzles with one solution. Solutions are short and explicit: they enumerate cases or track state line by line.
 
-**Training.** LoRA rank 16, alpha 32, learning rate 2e-4 with cosine decay, 1 epoch, batch 8 x 2 accumulation, fp16, loss on the solution only.
+**Training.** LoRA rank 16, alpha 32, learning rate 2e-4 with cosine decay, 1 epoch, batch 2 x 8 accumulation (effective 16), fp16, loss on the solution only.
 
 **Adapter-strength selection.** The merged weights are W + s(alpha/r)BA. We test s = 0.5 and 1.0 without retraining and keep the best on our benchmark.
 

@@ -72,7 +72,8 @@ def run_queue(jobs, cutoff=None):
                 name, cmd = todo.pop(0)
                 path = f"{OUT}/console_{name}.txt"
                 live[g] = (name, subprocess.Popen(cmd, stdout=open(path, "w"), stderr=subprocess.STDOUT,
-                                                  env=dict(os.environ, CUDA_VISIBLE_DEVICES=str(g), TOKENIZERS_PARALLELISM="false")), path)
+                                                  env=dict(os.environ, CUDA_VISIBLE_DEVICES=str(g), TOKENIZERS_PARALLELISM="false",
+                                                           PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True", PYTORCH_ALLOC_CONF="expandable_segments:True")), path)
                 log(f"gpu{g} start {name}")
         time.sleep(5)
         show = time.time() - tick > 180
@@ -93,7 +94,8 @@ def run_queue(jobs, cutoff=None):
 
 # --- 1. training: mixed data (ours) and kit-only data (ablation)
 train = [(f"train_{k}", [sys.executable, f"{KIT}/train_sft.py", "--model", BASE, "--train", f"{OUT}/data/train_{k}.jsonl",
-                         "--out", f"{OUT}/runs/{k}", "--n", "100000"]) for k in ("mixed", "kit")]
+                         "--out", f"{OUT}/runs/{k}", "--n", "100000",
+                         "--micro-bs", "2", "--grad-accum", "8"]) for k in ("mixed", "kit")]
 rc = run_queue(train)
 assert rc["train_mixed"] == 0, "main training failed, see the log above"
 
