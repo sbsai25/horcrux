@@ -70,7 +70,7 @@ python evaluate.py out/predictions.csv data/eval.jsonl --details                
 Any JSONL file with `id` and `question` fields works as input. `out/` will contain `predictions.csv`, `generations.jsonl` and `run_info.json`.
 
 ## Weights
-Link: [TBD] | Parameters: 1,738,007,552 (base 1,720,574,976 with tied embeddings counted once, plus adapter 17,432,576) | SHA-256:
+Link: https://www.kaggle.com/datasets/sanjana23456/horcrux-weights/versions/1 | Parameters: 1,738,007,552 (base 1,720,574,976 with tied embeddings counted once, plus adapter 17,432,576) | SHA-256:
 ```
 169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5  weights/base/model-00001-of-00002.safetensors
 912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9  weights/base/model-00002-of-00002.safetensors
