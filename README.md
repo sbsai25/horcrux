@@ -7,7 +7,7 @@ Qwen3-1.7B plus one small LoRA adapter. Every puzzle is answered at **three adap
 ## Approach
 1. **Train on many puzzle types.** 41% kit puzzles, 47% from 22 new puzzle types and 12% harder variants. The new puzzles come from `gen.py`, with code-computed answers and short worked solutions.
 2. **Find out what training costs.** The fine-tuned model is better at harder puzzles but much worse at types it never saw, so on its own it scores below the untrained model.
-3. **Keep both by voting.** `solve.py` answers each puzzle with the adapter at strength 0 (the base model), 0.25 and 1. The most common answer wins, and ties go to the lowest strength.
+3. **Keep both by voting.** `solve.py` answers each puzzle three times (one greedy, two sampled) with the adapter at strength 0 (the base model), 0.25 and 1. The most common of the nine answers wins, and ties go to the lowest strength.
 
 The vote compares only the model's own `ANSWER:` lines. No code reads the puzzle text except to pass it to the model. Results, ablations and error analysis are in [REPORT.md](REPORT.md).
 

@@ -25,7 +25,7 @@ Code computes every answer. Where random clues could be ambiguous (e.g. knights 
 
 **Training.** LoRA rank 16, alpha 32, learning rate 2e-4 with cosine decay, 1 epoch (184 steps), batch 2 x 8 accumulation (effective 16), fp16, loss on the solution only.
 
-**Inference by strength voting.** Scaling the adapter by s gives weights W + s(alpha/r)BA. We answer every puzzle at s = 0 (the base model), 0.25 and 1. The most common answer is chosen; ties go to the lowest strength. The vote compares only the model's own ANSWER lines and never reads the puzzle. Total size is 1,738,007,552 parameters: 1,720,574,976 for the base model, with tied embeddings counted once, plus 17,432,576 for the unmerged adapter. `solve.py` uses vLLM, and falls back to plain transformers if vLLM fails.
+**Inference by strength voting.** Scaling the adapter by s gives weights W + s(alpha/r)BA. We answer every puzzle at s = 0 (the base model), 0.25 and 1, three times each: once greedily and twice sampled at temperature 0.7. The most common of the nine answers is chosen; ties go to the lowest strength. The vote compares only the model's own ANSWER lines and never reads the puzzle. Total size is 1,738,007,552 parameters: 1,720,574,976 for the base model, with tied embeddings counted once, plus 17,432,576 for the unmerged adapter. `solve.py` uses vLLM, and falls back to plain transformers if vLLM fails. It saves after every pass and stops generating after 95 minutes, voting with the passes it has.
 
 ## 3. Local benchmark
 
@@ -41,15 +41,24 @@ Code computes every answer. Where random clues could be ambiguous (e.g. knights 
 | Mixed data, s = 0.375 (Mac) | 0.363 | 0.375 | 0.433 | 0.393 | 189 |
 | Mixed data, s = 0.5 | 0.325 | 0.475 | 0.447 | 0.414 | 154 |
 | Mixed data, s = 1 | 0.313 | 0.567 | 0.247 | 0.340 | 154 |
-| Vote: s = 0 and 1 | 0.406 | 0.458 | 0.527 | 0.467 | 474 |
-| **Vote: s = 0, 0.25 and 1 (submitted)** | **0.444** | **0.483** | **0.527** | **0.488** | 677 |
+
+Voting, measured with the submitted `solve.py` engine (vLLM on Kaggle T4s):
+
+| Method | Seen | Harder | Unseen | Objective | Tokens/puzzle |
+|---|---|---|---|---|---|
+| Untrained, 1 greedy answer | 0.400 | 0.458 | 0.527 | 0.465 | 328 |
+| Untrained, 3 answers | 0.419 | 0.500 | 0.547 | 0.491 | 976 |
+| s = 0, 0.25 and 1, 1 answer each | 0.463 | 0.508 | 0.520 | 0.499 | 710 |
+| s = 0, 0.25 and 1, 2 answers each | 0.506 | 0.550 | 0.540 | 0.533 | 1359 |
+| **s = 0, 0.25 and 1, 3 answers each (submitted)** | **0.488** | **0.583** | **0.567** | **0.546** | 2019 |
 
 What we learned:
 
 - **Broader data did not protect unseen types.** At full strength, harder accuracy rose from 0.433 to 0.567, but unseen accuracy fell from 0.527 to 0.247. The model trained on kit data alone did slightly better overall (0.373 against 0.340) and on unseen types (0.300 against 0.247). This contradicts our starting hypothesis.
 - **Weakening the adapter did not fix it.** No single strength we tested beat the untrained model overall.
 - **The models are complementary.** On harder puzzles, 27 were solved only by the fine-tuned model and 11 only by the untrained one. On unseen types it was 10 against 52. Voting uses both.
-- **The gain is modest and the measurements are noisy.** Re-running the untrained model on a Mac gave 0.471 instead of 0.449. With that run in the vote, the result was 0.498. Voting therefore helped by 0.03 to 0.04 both times.
+- **Mixing strengths and sampling both help.** One answer at each of three strengths matches or beats three answers from the untrained model alone (0.499 against 0.491) with fewer tokens. Three answers per strength reach 0.546, above the untrained model on every split.
+- **Measurements are noisy.** The untrained model scored 0.449, 0.465 and 0.471 on three different inference engines, so differences of about 0.02 should not be over-read. An early estimate of the three-answer vote, combining Kaggle and Mac answers, gave 0.488.
 
 ## 5. Error analysis
 
@@ -63,14 +72,14 @@ The untrained model has a different weakness: 31 of its answers looped or hit th
 
 ## 6. Limitations
 
-- We chose the voting method on the same benchmark we report, so its score is slightly optimistic. With 430 puzzles, differences of a few points are within noise.
+- We chose the voting method on the same benchmark we report, so its score is slightly optimistic. We did not test nine answers from the untrained model alone, so part of the final gain may come from the number of votes. With 430 puzzles, differences of a few points are within noise.
 - The harder split uses the same generators as part of our training data, so it probably overstates accuracy on the hidden harder split.
 - The unseen types are our own guess at what "unseen" means, with 25 puzzles each. We trained once, with one seed.
 - The adapter strengths of 0.25 and 0.375 were tested on a Mac with MLX, the others on Kaggle T4s.
 
 ## 7. Compute
 
-Kaggle T4 x2. The submitted adapter took 0.28 GPU hours (17 minutes on one T4). The kit-only ablation took about 0.37 GPU hours, and benchmarking about 1.2 GPU hours.
+Kaggle T4 x2. The submitted adapter took 0.28 GPU hours (17 minutes on one T4). The kit-only ablation took about 0.37 GPU hours, and benchmarking about 2 GPU hours.
 
 ## 8. Disclosure
 

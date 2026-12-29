@@ -11,11 +11,12 @@ import argparse, csv, glob, hashlib, json, os, platform, re, shutil, signal, str
 from collections import Counter
 
 STRENGTHS = [float(x) for x in os.environ.get("STRENGTHS", "0,0.25,1").split(",")]
-SAMPLES = int(os.environ.get("SAMPLES", "0"))    # extra sampled answers per strength, besides the greedy one (vLLM only)
+SAMPLES = int(os.environ.get("SAMPLES", "2"))    # extra sampled answers per strength, besides the greedy one (vLLM only)
 TEMPERATURE = 0.7
 MAX_NEW_TOKENS = 1024
 BATCH = 48                                       # transformers fallback; halved on CUDA out-of-memory
-VLLM_LIMIT_S = 65 * 60                           # give up on vLLM after this and fall back
+VLLM_FIRST_S = 40 * 60                           # no finished round by then: fall back to transformers
+VLLM_LIMIT_S = int(os.environ.get("VLLM_LIMIT_S", 95 * 60))   # stop here and vote with the rounds finished so far
 TIME_LIMIT_S = 104 * 60                          # start no new transformers batch after this (limit 120 min)
 LOOP_REPEATS = 4
 SYSTEM = ("You are an expert at logic and aptitude puzzles. Solve the puzzle step by step, "
@@ -118,14 +119,16 @@ def run_vllm(rows, base, adapter, work):
     llm = LLM(model=base, dtype="half", max_model_len=4096, gpu_memory_utilization=0.85, enable_lora=True, max_lora_rank=16,
               max_loras=max(1, len(ads)), seed=0)
     P, gens = [prompt(tok, r["question"]) for r in rows], {r["id"]: [] for r in rows}
-    for i, s in enumerate(STRENGTHS):
-        lora = LoRARequest(f"s{s}", i + 1, ads[s]) if s > 0 else None
-        for sp in [SamplingParams(temperature=0, max_tokens=MAX_NEW_TOKENS)] + (
-                [SamplingParams(temperature=TEMPERATURE, top_p=0.95, n=SAMPLES, seed=1, max_tokens=MAX_NEW_TOKENS)] if SAMPLES else []):
-            for r, o in zip(rows, llm.generate(P, sp, lora_request=lora)):
-                gens[r["id"]] += [{"strength": s, "n_tokens": len(c.token_ids), "text": c.text} for c in o.outputs]
-    json.dump(gens, open(os.path.join(work, "vllm.json.tmp"), "w"))
-    os.replace(os.path.join(work, "vllm.json.tmp"), os.path.join(work, "vllm.json"))
+    lora = {s: LoRARequest(f"s{s}", i + 1, ads[s]) if s > 0 else None for i, s in enumerate(STRENGTHS)}
+    # Round 0 is greedy, later rounds are sampled. Saving after every pass means a time-out loses at most one pass.
+    for k in range(1 + SAMPLES):
+        sp = SamplingParams(temperature=TEMPERATURE if k else 0, top_p=0.95 if k else 1.0, seed=k, max_tokens=MAX_NEW_TOKENS)
+        for s in STRENGTHS:
+            for r, o in zip(rows, llm.generate(P, sp, lora_request=lora[s])):
+                gens[r["id"]].append({"strength": s, "n_tokens": len(o.outputs[0].token_ids), "text": o.outputs[0].text})
+            json.dump(gens, open(os.path.join(work, "vllm.json.tmp"), "w"))
+            os.replace(os.path.join(work, "vllm.json.tmp"), os.path.join(work, "vllm.json"))
+            print(f"round {k}, strength {s} done", flush=True)
 
 
 def run_transformers(rows, base, adapter, work, t0):
@@ -207,16 +210,20 @@ def main():
     if a.engine != "transformers":
         p = subprocess.Popen([sys.executable, os.path.abspath(__file__), "--input", a.input, "--output-dir", a.output_dir,
                               "--weights-dir", a.weights_dir, "--worker"], start_new_session=True)
-        try:
-            p.wait(timeout=VLLM_LIMIT_S)
-        except subprocess.TimeoutExpired:
-            print("vLLM took too long", flush=True)
+        while p.poll() is None:
+            t = time.time() - t0
+            if t > VLLM_LIMIT_S or (t > VLLM_FIRST_S and not os.path.exists(res)):
+                print(f"stopping vLLM after {t:.0f}s", flush=True)
+                break
+            time.sleep(1)
         try:
             os.killpg(p.pid, signal.SIGKILL)     # also frees the GPU if a helper process is left over
         except ProcessLookupError:
             pass
         if os.path.exists(res):
             gens, engine = json.load(open(res)), "vllm"
+            for g in gens.values():
+                g.sort(key=lambda x: x["strength"])   # stable: ties go to the lowest strength, greedy answer first
         else:
             print("vLLM not available, using transformers", flush=True)
             time.sleep(5)
