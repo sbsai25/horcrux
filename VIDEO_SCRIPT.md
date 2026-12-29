@@ -2,14 +2,14 @@
 
 **0:00-0:20 | Title slide.** "We are Team Horcrux. The task: make a model under 2 billion parameters solve logic puzzles, including types it has never seen."
 
-**0:20-0:50 | Merit. Kit baseline: 0.245 untrained, 0.213 fine-tuned.** "The organisers' own baseline shows the catch. Fine-tuning on the given data makes the overall score worse, because the model loses ground on new puzzle types. Unseen puzzles carry the most weight, so we designed around them."
+**0:20-0:45 | The problem. Kit baseline: 0.245 untrained, 0.213 fine-tuned.** "The organisers' own baseline shows the catch. Fine-tuning makes the overall score worse, because the model loses ground on new puzzle types."
 
-**0:50-1:30 | Unique feature 1: breadth. Show gen.py and one knights-and-knaves puzzle.** "We wrote generators for 22 new puzzle types and 5 harder variants. Code computes every answer, and each puzzle has a short worked solution that teaches a method, like testing every case or tracking state step by step."
+**0:45-1:20 | Unique feature 1: our data. Show gen.py and one knights-and-knaves puzzle.** "We wrote generators for 22 new puzzle types and 5 harder variants. Code computes every answer, and each puzzle comes with a short worked solution."
 
-**1:30-1:55 | Unique feature 2: adapter strength. Diagram: base + s x adapter.** "We also control how strongly the fine-tuning applies. We test 50 and 100 percent strength, and choose using a benchmark that includes six puzzle types the model never trained on."
+**1:20-1:50 | What we found. Table: untrained 0.449, ours alone 0.340.** "On our own 430-puzzle test, training alone was not enough. The trained model got better at harder puzzles, from 43 to 57 percent, but fell from 53 to 25 percent on unseen types. So each model was good at different things."
 
-**1:55-2:25 | Results table.** "[TBD: read the untrained, kit-only and final scores, and say plainly what worked and what did not]"
+**1:50-2:25 | Unique feature 2: voting. Diagram: one base model, adapter at 0, 25 and 100 percent, then a vote.** "So we kept both. The same small model answers each puzzle at three adapter strengths, and the most common answer wins. That raised the score to [GPU TEST RESULT]."
 
-**2:25-2:45 | Demo: solve.py running, then the validator printing VALID.** "Here it is solving puzzles. It uses one generation per puzzle, runs fully offline, and writes the output in the required format."
+**2:25-2:45 | Demo: solve.py output, then the validator printing VALID.** "Here it is solving puzzles, fully offline and in the required format."
 
-**2:45-3:00 | Why it matters.** "So the selling points are simple: a small model, trained on free Kaggle GPUs, with data anyone can regenerate from our code. Thank you."
+**2:45-3:00 | Why it matters.** "One small model, 1.74 billion parameters in total, trained in 17 minutes on a free Kaggle GPU, with data anyone can regenerate from our code. Thank you."
