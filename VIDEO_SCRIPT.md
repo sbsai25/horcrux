@@ -6,7 +6,7 @@
 
 **0:50-1:30 | Show gen.py and one knights-and-knaves puzzle.** "First, breadth. We wrote generators for 22 new puzzle types and 5 harder variants. Code computes every answer, and each puzzle has a short worked solution that teaches a method, like testing every case or tracking state step by step."
 
-**1:30-1:55 | Diagram: base + s x adapter.** "Second, we control how strongly the fine-tuning applies. We test 50, 75 and 100 percent strength, and choose using a benchmark that includes six puzzle types the model never trained on."
+**1:30-1:55 | Diagram: base + s x adapter.** "Second, we control how strongly the fine-tuning applies. We test 50 and 100 percent strength, and choose using a benchmark that includes six puzzle types the model never trained on."
 
 **1:55-2:25 | Results table.** "[TBD: read the untrained, kit-only and final scores, and say plainly what worked and what did not]"
 

@@ -7,7 +7,9 @@ import glob, json, os, re, shutil, subprocess, sys, time, zipfile
 T0 = time.time()
 TMP, OUT = "/tmp/sbbr", "/kaggle/working/submission"
 KIT, GEN = f"{TMP}/kit", os.environ.get("GEN_PY", "/kaggle/working/gen.py")
-EVAL_CUTOFF_MIN = 90          # do not start further benchmark runs after this many minutes
+FAST = os.environ.get("FAST") == "1"   # shorter run: fewer training puzzles and benchmark runs
+N_TRAIN = "3000" if FAST else "4500"
+EVAL_CUTOFF_MIN = 50 if FAST else 90          # do not start further benchmark runs after this many minutes
 os.makedirs(TMP, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 
@@ -46,7 +48,7 @@ NG = torch.cuda.device_count()
 log("kit:", KIT, "| base:", BASE, "| GPUs:", [torch.cuda.get_device_name(i) for i in range(NG)])
 assert NG >= 1, "No GPU: set Accelerator to GPU T4 x2"
 
-subprocess.run([sys.executable, GEN, "--kit", KIT, "--out", f"{OUT}/data"], check=True)
+subprocess.run([sys.executable, GEN, "--kit", KIT, "--out", f"{OUT}/data", "--n-train", N_TRAIN], check=True)
 
 
 def run_queue(jobs, cutoff=None):
@@ -104,6 +106,8 @@ def variant(name, run, scale):
 
 
 V = [("mixed_100", "mixed", 1), ("untrained", None, 0), ("mixed_050", "mixed", .5), ("kit_100", "kit", 1), ("mixed_075", "mixed", .75)]
+if FAST:
+    V = V[:4]
 V = [v for v in V if not (v[1] == "kit" and rc.get("train_kit"))]
 labels = f"{OUT}/data/eval.jsonl"
 with open(f"{TMP}/eval_inputs.jsonl", "w") as f:
@@ -139,6 +143,10 @@ json.dump({"selected": best, "results": res}, open(f"{OUT}/logs/selection.json",
 
 # --- 4. final check in the organisers' format
 inp = f"{KIT}/data/dev_unlabeled.jsonl"
+if FAST:
+    head = open(inp).readlines()[:300]
+    inp = f"{TMP}/check_inputs.jsonl"
+    open(inp, "w").writelines(head)
 subprocess.run([sys.executable, f"{KIT}/solve.py", "--input", inp, "--output-dir", f"{OUT}/final_check", "--weights-dir", FW], check=True)
 subprocess.run([sys.executable, f"{KIT}/validate.py", f"{OUT}/final_check/predictions.csv", inp, f"{OUT}/final_check/generations.jsonl"], check=True)
 print(open(f"{OUT}/final_check/run_info.json").read())

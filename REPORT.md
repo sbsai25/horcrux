@@ -9,7 +9,7 @@ Our hypothesis is that the drop comes from narrow training data, and that two ch
 ## 2. Method
 **Base model.** Qwen3-1.7B, non-thinking mode, so that solutions fit within 1,024 tokens.
 
-**Data (4,382 puzzles).**
+**Data (2,943 puzzles).**
 
 | Source | Share | Content |
 |---|---|---|
@@ -21,7 +21,7 @@ Answers are computed by code. For puzzle types where random clues could be ambig
 
 **Training.** LoRA rank 16, alpha 32, learning rate 2e-4 with cosine decay, 1 epoch, batch 8 x 2 accumulation, fp16, loss on the solution only.
 
-**Adapter-strength selection.** The merged weights are W + s(alpha/r)BA. We test s = 0.5, 0.75 and 1.0 without retraining and keep the best on our benchmark.
+**Adapter-strength selection.** The merged weights are W + s(alpha/r)BA. We test s = 0.5 and 1.0 without retraining and keep the best on our benchmark.
 
 **Inference.** Greedy decoding, one sample per puzzle.
 
@@ -35,7 +35,6 @@ Answers are computed by code. For puzzle types where random clues could be ambig
 | Untrained | TBD | TBD | TBD | TBD | TBD |
 | Kit data only, s=1.0 | TBD | TBD | TBD | TBD | TBD |
 | Mixed, s=0.5 | TBD | TBD | TBD | TBD | TBD |
-| Mixed, s=0.75 | TBD | TBD | TBD | TBD | TBD |
 | Mixed, s=1.0 | TBD | TBD | TBD | TBD | TBD |
 
 [TBD: what the numbers show, including anything that contradicts the hypothesis]
