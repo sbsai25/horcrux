@@ -29,10 +29,30 @@ Inference is the kit's `solve.py`: greedy decoding, one generation per puzzle. N
 
 Seeds: data 7, benchmark 1007, training: Trainer default (42).
 
-## Run on a test file
+## Set up the environment
+Needs Python 3.10 or newer and an NVIDIA GPU (tested on Kaggle's T4).
 ```bash
-python solve.py --input test_inputs.jsonl --output-dir out/ --weights-dir weights/
+git clone https://github.com/sbsai25/small-brain-big-reasoning.git
+cd small-brain-big-reasoning
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 ```
+If `peft` reports an incompatible `torchao`, run `pip uninstall -y torchao`; it is not used here.
+
+Download the weights (link below) so that the folder looks like this:
+```
+weights/
+  base/      Qwen3-1.7B
+  adapter/   our LoRA adapter
+```
+
+## Run
+```bash
+python solve.py --input data/eval_inputs.jsonl --output-dir out/ --weights-dir weights/
+python validate.py out/predictions.csv data/eval_inputs.jsonl out/generations.jsonl   # checks the output format
+python evaluate.py out/predictions.csv data/eval.jsonl --details                      # scores our local benchmark
+```
+Any JSONL file with `id` and `question` fields works as input. `out/` will contain `predictions.csv`, `generations.jsonl` and `run_info.json`.
 
 ## Weights
 Link: [TBD] | Parameters: [TBD] | SHA-256: see [TBD]

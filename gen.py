@@ -744,6 +744,7 @@ def main():
     kit = balanced([r for r in train if r["question"] not in held], len(mixed), random.Random(a.seed + 1))
     dump(f"{a.out}/train_kit.jsonl", kit)
     dump(f"{a.out}/eval.jsonl", ev)
+    dump(f"{a.out}/eval_inputs.jsonl", [{"id": r["id"], "question": r["question"]} for r in ev])
 
 
 if __name__ == "__main__":
