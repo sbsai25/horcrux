@@ -1,5 +1,7 @@
 # Small Brain, Big Reasoning: Team Horcrux
 
+**Team:** Sanjana B Sai, Shriya J Negali, Samana J Jamadagni
+
 Qwen3-1.7B (1.72B parameters) fine-tuned with LoRA on a **mixture of puzzle types**, with the adapter strength chosen on puzzle types that were never trained on.
 
 ## Approach
@@ -55,7 +57,7 @@ python evaluate.py out/predictions.csv data/eval.jsonl --details                
 Any JSONL file with `id` and `question` fields works as input. `out/` will contain `predictions.csv`, `generations.jsonl` and `run_info.json`.
 
 ## Weights
-Link: [TBD] | Parameters: [TBD] | SHA-256: see [TBD]
+Link: [TBD] | Parameters: 1,720,574,976 (tied embeddings counted once; adapter merged at load) | SHA-256: see [TBD]
 
 ## Disclosure
 - Base model: Qwen/Qwen3-1.7B (Apache-2.0).
