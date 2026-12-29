@@ -48,7 +48,7 @@ Answers are computed by code. For puzzle types where random clues could be ambig
 - Our unseen types are our own guess at what "unseen" means, with only 25 puzzles each. Single run, one seed.
 
 ## 7. Compute
-Kaggle T4 x2. Training GPU hours (submitted model): [TBD]. Ablation: [TBD]. Benchmarking: [TBD].
+Kaggle T4 x2. Training GPU hours (submitted model): 0.28 on one T4 (17 minutes, 184 steps; training loss fell from 1.00 to 0.08). Ablation: [TBD]. Benchmarking: [TBD].
 
 ## 8. Disclosure
 Base model Qwen3-1.7B (Apache-2.0). Data: starter kit and our synthetic puzzles only. Claude Code (an AI coding assistant) helped write the code and documentation.

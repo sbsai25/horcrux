@@ -1,0 +1,16 @@
+{
+ "model": "/tmp/sbbr/base",
+ "n": 2943,
+ "epochs": 1.0,
+ "seconds": 1006.2776262760162,
+ "train_loss": 0.27323715259199555,
+ "tokens_per_s": 767.1183178907954,
+ "seq_stats": {
+  "mean": 262.29493713897386,
+  "max": 953,
+  "truncated": 0,
+  "total_tokens": 771934
+ },
+ "gpu": "Tesla T4",
+ "dtype": "torch.float16"
+}
