@@ -15,7 +15,15 @@ os.makedirs(OUT, exist_ok=True)
 
 
 def log(*a):
-    print(f"[{(time.time() - T0) / 60:5.1f} min]", *a, flush=True)
+    line = " ".join([f"[{(time.time() - T0) / 60:5.1f} min]", *map(str, a)])
+    print(line, flush=True)
+    with open(f"{OUT}/pipeline_log.txt", "a") as f:  # readable from the file browser if the page stops updating
+        f.write(line + "\n")
+
+
+# Kaggle ships an old torchao that peft refuses to load next to; it is not used here
+subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], check=False)
+subprocess.run([sys.executable, "-c", "from peft.import_utils import is_torchao_available as f; f(); print('peft check ok')"], check=True)
 
 
 # --- inputs
@@ -76,7 +84,7 @@ def run_queue(jobs, cutoff=None):
                 rc[name] = p.returncode
                 log(f"gpu{g} done {name} rc={p.returncode}")
                 if p.returncode:
-                    print("\n".join(tail[-30:]), flush=True)
+                    log("\n".join(tail[-30:]))
                 del live[g]
             elif show:
                 log(f"gpu{g} {name}: {tail[-1][-160:]}")

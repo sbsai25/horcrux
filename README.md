@@ -25,7 +25,7 @@ Inference is the kit's `solve.py`: greedy decoding, one generation per puzzle. N
 ## Reproduce
 1. Import `train_kaggle_fast.ipynb` on Kaggle and select GPU T4 x2.
 2. Attach the starter kit and turn Internet on (Qwen3-1.7B is downloaded from Hugging Face).
-3. Run All. Outputs appear in `/kaggle/working/submission/`.
+3. Run All. (The pipeline first removes Kaggle's preinstalled `torchao` 0.10, which `peft` rejects.) Outputs appear in `/kaggle/working/submission/`.
 
 Seeds: data 7, benchmark 1007, training: Trainer default (42).
 
