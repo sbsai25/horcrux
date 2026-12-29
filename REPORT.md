@@ -1,7 +1,7 @@
 # Small Brain, Big Reasoning: Technical Report
 
 **Team Horcrux:** Sanjana B Sai, Shriya J Negali, Samana J Jamadagni
-**Repository:** https://github.com/sbsai25/small-brain-big-reasoning (commit hash in the submission form)
+**Repository:** https://github.com/sbsai25/horcrux (commit hash in the submission form)
 
 ## 1. Problem and idea
 

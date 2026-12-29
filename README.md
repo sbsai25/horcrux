@@ -39,8 +39,8 @@ Seeds: data 7, benchmark 1007, training: Trainer default (42).
 
 1. **Get the code.**
    ```bash
-   git clone https://github.com/sbsai25/small-brain-big-reasoning.git
-   cd small-brain-big-reasoning
+   git clone https://github.com/sbsai25/horcrux.git
+   cd horcrux
    ```
 2. **Create an environment and install the packages.**
    ```bash
