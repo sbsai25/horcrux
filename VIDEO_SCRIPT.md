@@ -8,7 +8,7 @@
 
 **1:20-1:50 | What we found. Table: untrained 0.449, ours alone 0.340.** "On our own 430-puzzle test, training alone was not enough. The trained model got better at harder puzzles, from 43 to 57 percent, but fell from 53 to 25 percent on unseen types. So each model was good at different things."
 
-**1:50-2:25 | Unique feature 2: voting. Diagram: one base model, adapter at 0, 25 and 100 percent, then a vote.** "So we kept both. The same small model answers each puzzle at three adapter strengths, and the most common answer wins. That raised the score to [GPU TEST RESULT]."
+**1:50-2:25 | Unique feature 2: voting. Diagram: one base model, adapter at 0, 25 and 100 percent, then a vote.** "So we kept both. The same small model answers each puzzle at three adapter strengths, and the most common answer wins. That raised the score from 0.449 to 0.488."
 
 **2:25-2:45 | Demo: solve.py output, then the validator printing VALID.** "Here it is solving puzzles, fully offline and in the required format."
 

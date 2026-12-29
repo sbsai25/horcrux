@@ -41,14 +41,15 @@ Code computes every answer. Where random clues could be ambiguous (e.g. knights 
 | Mixed data, s = 0.375 (Mac) | 0.363 | 0.375 | 0.433 | 0.393 | 189 |
 | Mixed data, s = 0.5 | 0.325 | 0.475 | 0.447 | 0.414 | 154 |
 | Mixed data, s = 1 | 0.313 | 0.567 | 0.247 | 0.340 | 154 |
-@@VOTE@@
+| Vote: s = 0 and 1 | 0.406 | 0.458 | 0.527 | 0.467 | 474 |
+| **Vote: s = 0, 0.25 and 1 (submitted)** | **0.444** | **0.483** | **0.527** | **0.488** | 677 |
 
 What we learned:
 
 - **Broader data did not protect unseen types.** At full strength, harder accuracy rose from 0.433 to 0.567, but unseen accuracy fell from 0.527 to 0.247. The model trained on kit data alone did slightly better overall (0.373 against 0.340) and on unseen types (0.300 against 0.247). This contradicts our starting hypothesis.
 - **Weakening the adapter did not fix it.** No single strength we tested beat the untrained model overall.
 - **The models are complementary.** On harder puzzles, 27 were solved only by the fine-tuned model and 11 only by the untrained one. On unseen types it was 10 against 52. Voting uses both.
-- **The measurements are noisy.** Re-running the untrained model on a Mac gave 0.471 instead of 0.449, so differences of about 0.02 should not be over-read.
+- **The gain is modest and the measurements are noisy.** Re-running the untrained model on a Mac gave 0.471 instead of 0.449. With that run in the vote, the result was 0.498. Voting therefore helped by 0.03 to 0.04 both times.
 
 ## 5. Error analysis
 

@@ -22,7 +22,8 @@ The vote compares only the model's own `ANSWER:` lines. No code reads the puzzle
 | `build_notebook.py` | Builds both notebooks from `gen.py` and `pipeline.py` |
 | `solve.py` | Our inference script: strength voting with vLLM, or plain transformers if vLLM fails |
 | `evaluate.py`, `validate.py` | Starter kit scorer and validator (unmodified) |
-| `REPORT.md` | Technical report |
+| `REPORT.md`, `Horcrux_Technical_Report.pdf` | Technical report |
+| `results/` | Benchmark outputs and the scripts that score voting and group errors |
 | `data/` | All generated training data and the benchmark |
 | `logs/` | Config, loss/LR log, hardware, GPU hours and weight hashes for the submitted run |
 

@@ -1,0 +1,30 @@
+{
+ "mixed_100": {
+  "OBJECTIVE": 0.3399,
+  "seen": 0.3125,
+  "harder": 0.5667,
+  "unseen": 0.2467,
+  "tokens": 154.46279069767442
+ },
+ "untrained": {
+  "OBJECTIVE": 0.4486,
+  "seen": 0.375,
+  "harder": 0.4333,
+  "unseen": 0.5267,
+  "tokens": 319.06511627906974
+ },
+ "mixed_050": {
+  "OBJECTIVE": 0.4136,
+  "seen": 0.325,
+  "harder": 0.475,
+  "unseen": 0.4467,
+  "tokens": 154.16976744186047
+ },
+ "kit_100": {
+  "OBJECTIVE": 0.373,
+  "seen": 0.475,
+  "harder": 0.3917,
+  "unseen": 0.3,
+  "tokens": 187.70697674418605
+ }
+}
