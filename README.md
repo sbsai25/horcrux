@@ -1,4 +1,4 @@
-# Small Brain, Big Reasoning: [TEAM NAME]
+# Small Brain, Big Reasoning: Team Horcrux
 
 Qwen3-1.7B (1.72B parameters) fine-tuned with LoRA on a **mixture of puzzle types**, with the adapter strength chosen on puzzle types that were never trained on.
 

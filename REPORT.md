@@ -1,5 +1,5 @@
 # Small Brain, Big Reasoning: Technical Report
-**Team:** [NAME] | **Members:** [NAMES] | **Repository:** [URL @ COMMIT]
+**Team:** Horcrux | **Members:** [NAMES] | **Repository:** [URL @ COMMIT]
 
 ## 1. Problem and idea
 The objective is a weighted geometric mean of seen (0.3), harder (0.3) and unseen (0.4) accuracy, so a loss on unseen types is expensive. The kit's own baseline shows this: LoRA fine-tuning on the provided data scores 0.213, below the untrained model's 0.245.

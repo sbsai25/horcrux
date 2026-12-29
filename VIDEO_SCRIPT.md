@@ -1,6 +1,6 @@
 # Video script (target 2:40, limit 3:00)
 
-**0:00-0:20 | Title slide.** "We are [TEAM]. The task: make a model under 2 billion parameters solve logic puzzles, including types it has never seen."
+**0:00-0:20 | Title slide.** "We are Team Horcrux. The task: make a model under 2 billion parameters solve logic puzzles, including types it has never seen."
 
 **0:20-0:50 | Kit baseline: 0.245 untrained, 0.213 fine-tuned.** "The organisers' own baseline shows the catch. Fine-tuning on the given data makes the overall score worse, because the model loses ground on new puzzle types. Unseen puzzles carry the most weight, so we designed around them."
 
